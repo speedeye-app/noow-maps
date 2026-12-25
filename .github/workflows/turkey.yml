@@ -1,0 +1,168 @@
+# NooW: Turkey for the app, made by GitHub in this repo (noow-maps).
+#  1) houses (buildings) from Overture Maps -> overture/*.pmtiles (each under 95 MB) + overture/regions.json
+#  2) roads with speed limits from OpenStreetMap -> osm/turkey/roads/<cell>.json + manifest.json + osm/regions.json
+# Runs by itself when this file is added or changed (or from Actions > Run workflow).
+name: Turkey for NooW
+
+on:
+  push:
+    paths:
+      - .github/workflows/turkey.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  turkey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -D /tmp/pm
+          tar -xzf /tmp/pm/*.tar.gz -C /tmp/pm
+          git config user.name "NooW bot"
+          git config user.email "actions@github.com"
+
+      - name: Houses (Overture)
+        run: |
+          set -uo pipefail
+          aws s3 ls --no-sign-request --region us-west-2 s3://overturemaps-extras-us-west-2/tiles/ 2>/dev/null | awk '{print $2}' | tr -d '/' | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort -r > /tmp/releases.txt || true
+          REL=""
+          for r in $(cat /tmp/releases.txt) 2026-12-16.0; do
+            if curl -sfI "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/$r/buildings.pmtiles" >/dev/null; then REL=$r; break; fi
+          done
+          if [ -z "$REL" ]; then echo "No Overture buildings file found"; exit 1; fi
+          echo "Using release $REL"
+          set -e
+          mkdir -p overture
+          REL=$REL python3 - <<'PY'
+          import json, os, subprocess
+          SRC = "https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/%s/buildings.pmtiles" % os.environ["REL"]
+          LIMIT = 95_000_000
+          out = []
+          def cut(name, b, depth=0):
+              f = "overture/%s.pmtiles" % name
+              subprocess.run(["/tmp/pm/pmtiles", "extract", SRC, f, "--bbox=%s" % ",".join(map(str, b))], check=True)
+              size = os.path.getsize(f)
+              print(name, b, size, flush=True)
+              if size <= LIMIT or depth >= 7:
+                  out.append({"file": os.path.basename(f), "bbox": b, "bytes": size})
+                  subprocess.run(["git", "add", f], check=True)
+                  subprocess.run("git commit -q -m 'Turkey houses: %s' && git push -q" % os.path.basename(f), shell=True, check=True)
+                  return
+              os.remove(f)
+              w, s, e, n = b
+              if (e - w) >= (n - s):
+                  m = round((w + e) / 2, 4); cut(name + "-a", [w, s, m, n], depth + 1); cut(name + "-b", [m, s, e, n], depth + 1)
+              else:
+                  m = round((s + n) / 2, 4); cut(name + "-a", [w, s, e, m], depth + 1); cut(name + "-b", [w, m, e, n], depth + 1)
+          # west, south, east, north
+          cut("turkey", [25.6, 35.8, 44.85, 42.15])
+          json.dump({"release": os.environ["REL"], "regions": out}, open("overture/regions.json", "w"), indent=1)
+          print("files:", len(out), "MB:", sum(r["bytes"] for r in out) // 1_000_000)
+          PY
+          git add overture/regions.json
+          git commit -q -m "Turkey houses list ($REL)" || echo "nothing new"
+          git push -q
+
+      - name: Roads with speed limits (OpenStreetMap)
+        run: |
+          set -euo pipefail
+          curl -sfL -o /tmp/c.osm.pbf "https://download.geofabrik.de/europe/turkey-latest.osm.pbf"
+          ls -la /tmp/c.osm.pbf
+          # no service roads (driveways, parking lanes): Turkey is big and they almost never have a limit
+          osmium tags-filter /tmp/c.osm.pbf \
+            w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street,road,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link \
+            -o /tmp/roads.osm.pbf --overwrite
+          rm -f /tmp/c.osm.pbf
+          osmium export /tmp/roads.osm.pbf -f geojsonseq --geometry-types=linestring -a id -o /tmp/roads.geojsonseq --overwrite
+          rm -f /tmp/roads.osm.pbf
+          # 1) every road piece once per cell it touches, as "cell<TAB>json" lines (little memory)
+          python3 - <<'PY'
+          import json, math
+          CELL = 0.05
+          KEEP = {"highway","oneway","junction","name","ref","maxspeed","maxspeed:forward","maxspeed:backward",
+                  "maxspeed:type","source:maxspeed","zone:maxspeed","maxspeed:variable","maxspeed:conditional",
+                  "maxspeed:lanes","maxspeed:advisory","maxspeed:hgv"}
+          def key(lat, lon): return "%d_%d" % (math.floor(lat / CELL), math.floor(lon / CELL))
+          W = S = 999; E = N = -999; n = lim = 0
+          with open("/tmp/cells.tsv", "w") as out:
+              for line in open("/tmp/roads.geojsonseq"):
+                  line = line.strip().lstrip("\x1e")
+                  if not line: continue
+                  f = json.loads(line); g = f.get("geometry") or {}
+                  if g.get("type") != "LineString": continue
+                  cs = g["coordinates"]
+                  if len(cs) < 2: continue
+                  p = f.get("properties") or {}
+                  wid = p.get("@id") or f.get("id")
+                  try: wid = int(str(wid).lstrip("w"))
+                  except Exception: pass
+                  tags = {k: v for k, v in p.items() if k in KEEP}
+                  flat = []
+                  for c in cs: flat += [round(c[1], 5), round(c[0], 5)]
+                  el = json.dumps({"i": wid, "t": tags, "g": flat}, separators=(",", ":"), ensure_ascii=False)
+                  cells = set()
+                  for i in range(len(cs)):
+                      lat, lon = cs[i][1], cs[i][0]
+                      cells.add(key(lat, lon))
+                      W = min(W, lon); E = max(E, lon); S = min(S, lat); N = max(N, lat)
+                      if i:
+                          a = cs[i - 1]; k = int(max(abs(lat - a[1]), abs(lon - a[0])) / 0.01)
+                          for j in range(1, k + 1):
+                              t = j / (k + 1); cells.add(key(a[1] + (lat - a[1]) * t, a[0] + (lon - a[0]) * t))
+                  for c in cells: out.write(c + "\t" + el + "\n")
+                  n += 1; lim += any(k.startswith("maxspeed") for k in tags)
+          json.dump({"bbox": [round(W, 4), round(S, 4), round(E, 4), round(N, 4)], "ways": n, "withLimit": lim}, open("/tmp/info.json", "w"))
+          print("road pieces", n, "with a limit", lim, flush=True)
+          PY
+          rm -f /tmp/roads.geojsonseq
+          LC_ALL=C sort -S 3G -T /tmp -t "$(printf '\t')" -k1,1 /tmp/cells.tsv -o /tmp/cells.sorted
+          rm -f /tmp/cells.tsv
+          # 2) one file per cell
+          rm -rf osm/turkey; mkdir -p osm/turkey/roads
+          python3 - <<'PY'
+          import json, os, time
+          info = json.load(open("/tmp/info.json"))
+          cells = []; cur = None; buf = []
+          def flush():
+              if cur is None: return
+              with open("osm/turkey/roads/%s.json" % cur, "w") as f: f.write('{"v":2,"elements":[' + ",".join(buf) + "]}")
+              cells.append(cur)
+          for line in open("/tmp/cells.sorted"):
+              c, el = line.rstrip("\n").split("\t", 1)
+              if c != cur: flush(); cur = c; buf = []
+              buf.append(el)
+          flush()
+          man = {"cell": 0.05, "bbox": info["bbox"], "roads": sorted(cells), "parking": [],
+                 "source": "© OpenStreetMap contributors (ODbL)", "made": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()),
+                 "ways": info["ways"], "withLimit": info["withLimit"]}
+          json.dump(man, open("osm/turkey/manifest.json", "w"), separators=(",", ":"))
+          regs = [{"name": "turkey", "bbox": info["bbox"]}]
+          json.dump({"regions": regs}, open("osm/regions.json", "w"), indent=1)
+          print("cells", len(cells))
+          PY
+          rm -f /tmp/cells.sorted
+          du -sh osm/turkey
+          # in parts, so no push is too big
+          ls osm/turkey/roads | cut -d_ -f1 | sort -u | while read y; do
+            git add osm/turkey/roads/${y}_*.json
+            git commit -q -m "Turkey roads $y" && git push -q || true
+          done
+          git add -A osm
+          git commit -q -m "Turkey roads list ($(date -u +%Y-%m-%d))" || echo "nothing new"
+          git push -q
