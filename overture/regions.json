@@ -1,0 +1,345 @@
+{
+ "release": "2026-12-16.0",
+ "regions": [
+  {
+   "file": "turkey-a-a-a-a-a.pmtiles",
+   "bbox": [
+    25.6,
+    35.8,
+    28.0063,
+    37.3875
+   ],
+   "bytes": 21389733
+  },
+  {
+   "file": "turkey-a-a-a-a-b-a.pmtiles",
+   "bbox": [
+    25.6,
+    37.3875,
+    26.8032,
+    38.975
+   ],
+   "bytes": 13227481
+  },
+  {
+   "file": "turkey-a-a-a-a-b-b-a.pmtiles",
+   "bbox": [
+    26.8032,
+    37.3875,
+    28.0063,
+    38.1813
+   ],
+   "bytes": 32198308
+  },
+  {
+   "file": "turkey-a-a-a-a-b-b-b.pmtiles",
+   "bbox": [
+    26.8032,
+    38.1813,
+    28.0063,
+    38.975
+   ],
+   "bytes": 64587747
+  },
+  {
+   "file": "turkey-a-a-a-b-a.pmtiles",
+   "bbox": [
+    28.0063,
+    35.8,
+    30.4125,
+    37.3875
+   ],
+   "bytes": 53923039
+  },
+  {
+   "file": "turkey-a-a-a-b-b.pmtiles",
+   "bbox": [
+    28.0063,
+    37.3875,
+    30.4125,
+    38.975
+   ],
+   "bytes": 83000615
+  },
+  {
+   "file": "turkey-a-a-b-a-a.pmtiles",
+   "bbox": [
+    25.6,
+    38.975,
+    28.0063,
+    40.5625
+   ],
+   "bytes": 71250544
+  },
+  {
+   "file": "turkey-a-a-b-a-b.pmtiles",
+   "bbox": [
+    25.6,
+    40.5625,
+    28.0063,
+    42.15
+   ],
+   "bytes": 70431627
+  },
+  {
+   "file": "turkey-a-a-b-b-a.pmtiles",
+   "bbox": [
+    28.0063,
+    38.975,
+    30.4125,
+    40.5625
+   ],
+   "bytes": 73711860
+  },
+  {
+   "file": "turkey-a-a-b-b-b-a.pmtiles",
+   "bbox": [
+    28.0063,
+    40.5625,
+    29.2094,
+    42.15
+   ],
+   "bytes": 77554607
+  },
+  {
+   "file": "turkey-a-a-b-b-b-b.pmtiles",
+   "bbox": [
+    29.2094,
+    40.5625,
+    30.4125,
+    42.15
+   ],
+   "bytes": 53874748
+  },
+  {
+   "file": "turkey-a-b-a-a-a.pmtiles",
+   "bbox": [
+    30.4125,
+    35.8,
+    32.8188,
+    37.3875
+   ],
+   "bytes": 55158817
+  },
+  {
+   "file": "turkey-a-b-a-a-b.pmtiles",
+   "bbox": [
+    30.4125,
+    37.3875,
+    32.8188,
+    38.975
+   ],
+   "bytes": 61996810
+  },
+  {
+   "file": "turkey-a-b-a-b.pmtiles",
+   "bbox": [
+    32.8188,
+    35.8,
+    35.225,
+    38.975
+   ],
+   "bytes": 87957653
+  },
+  {
+   "file": "turkey-a-b-b-a-a.pmtiles",
+   "bbox": [
+    30.4125,
+    38.975,
+    32.8188,
+    40.5625
+   ],
+   "bytes": 57483599
+  },
+  {
+   "file": "turkey-a-b-b-a-b.pmtiles",
+   "bbox": [
+    30.4125,
+    40.5625,
+    32.8188,
+    42.15
+   ],
+   "bytes": 54411666
+  },
+  {
+   "file": "turkey-a-b-b-b-a.pmtiles",
+   "bbox": [
+    32.8188,
+    38.975,
+    35.225,
+    40.5625
+   ],
+   "bytes": 59839871
+  },
+  {
+   "file": "turkey-a-b-b-b-b.pmtiles",
+   "bbox": [
+    32.8188,
+    40.5625,
+    35.225,
+    42.15
+   ],
+   "bytes": 40788394
+  },
+  {
+   "file": "turkey-b-a-a-a-a-a.pmtiles",
+   "bbox": [
+    35.225,
+    35.8,
+    36.4282,
+    37.3875
+   ],
+   "bytes": 56528817
+  },
+  {
+   "file": "turkey-b-a-a-a-a-b-a.pmtiles",
+   "bbox": [
+    36.4282,
+    35.8,
+    37.6313,
+    36.5938
+   ],
+   "bytes": 79051294
+  },
+  {
+   "file": "turkey-b-a-a-a-a-b-b.pmtiles",
+   "bbox": [
+    36.4282,
+    36.5938,
+    37.6313,
+    37.3875
+   ],
+   "bytes": 38293569
+  },
+  {
+   "file": "turkey-b-a-a-a-b.pmtiles",
+   "bbox": [
+    35.225,
+    37.3875,
+    37.6313,
+    38.975
+   ],
+   "bytes": 53142531
+  },
+  {
+   "file": "turkey-b-a-a-b-a.pmtiles",
+   "bbox": [
+    37.6313,
+    35.8,
+    40.0375,
+    37.3875
+   ],
+   "bytes": 75654854
+  },
+  {
+   "file": "turkey-b-a-a-b-b.pmtiles",
+   "bbox": [
+    37.6313,
+    37.3875,
+    40.0375,
+    38.975
+   ],
+   "bytes": 49381131
+  },
+  {
+   "file": "turkey-b-a-b-a.pmtiles",
+   "bbox": [
+    35.225,
+    38.975,
+    37.6313,
+    42.15
+   ],
+   "bytes": 89061339
+  },
+  {
+   "file": "turkey-b-a-b-b.pmtiles",
+   "bbox": [
+    37.6313,
+    38.975,
+    40.0375,
+    42.15
+   ],
+   "bytes": 57853472
+  },
+  {
+   "file": "turkey-b-b-a-a-a.pmtiles",
+   "bbox": [
+    40.0375,
+    35.8,
+    42.4438,
+    37.3875
+   ],
+   "bytes": 54266293
+  },
+  {
+   "file": "turkey-b-b-a-a-b.pmtiles",
+   "bbox": [
+    40.0375,
+    37.3875,
+    42.4438,
+    38.975
+   ],
+   "bytes": 42413160
+  },
+  {
+   "file": "turkey-b-b-a-b-a-a.pmtiles",
+   "bbox": [
+    42.4438,
+    35.8,
+    43.6469,
+    37.3875
+   ],
+   "bytes": 51688068
+  },
+  {
+   "file": "turkey-b-b-a-b-a-b.pmtiles",
+   "bbox": [
+    43.6469,
+    35.8,
+    44.85,
+    37.3875
+   ],
+   "bytes": 45618685
+  },
+  {
+   "file": "turkey-b-b-a-b-b.pmtiles",
+   "bbox": [
+    42.4438,
+    37.3875,
+    44.85,
+    38.975
+   ],
+   "bytes": 29970176
+  },
+  {
+   "file": "turkey-b-b-b-a.pmtiles",
+   "bbox": [
+    40.0375,
+    38.975,
+    42.4438,
+    42.15
+   ],
+   "bytes": 58936580
+  },
+  {
+   "file": "turkey-b-b-b-b-a.pmtiles",
+   "bbox": [
+    42.4438,
+    38.975,
+    44.85,
+    40.5625
+   ],
+   "bytes": 67366587
+  },
+  {
+   "file": "turkey-b-b-b-b-b.pmtiles",
+   "bbox": [
+    42.4438,
+    40.5625,
+    44.85,
+    42.15
+   ],
+   "bytes": 59156677
+  }
+ ]
+}
